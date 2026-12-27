@@ -1,0 +1,111 @@
+<section class="hero">
+  <div class="hero-glow"></div>
+
+  <div class="hero-content">
+    <span class="eyebrow">✨ YOUR ULTIMATE GAMING DESTINATION</span>
+
+    <h1>
+      Play More.<br>
+      <span>Level Up.</span><br>
+      Have Fun.
+    </h1>
+
+    <p>
+      Discover classic board games, challenging puzzles,
+      and exciting arcade adventures. Your next favorite
+      game is waiting.
+    </p>
+
+    <div class="hero-actions">
+      <a routerLink="/games" class="primary-btn">
+        🎮 Explore Games
+      </a>
+
+      <a
+        routerLink="/games"
+        [queryParams]="{ category: 'Board' }"
+        class="secondary-btn">
+        🎲 Board Games
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <strong>{{ totalGames }}+</strong>
+        <span>Games</span>
+      </div>
+
+      <div>
+        <strong>5</strong>
+        <span>Categories</span>
+      </div>
+
+      <div>
+        <strong>100%</strong>
+        <span>Free to Play</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual" aria-hidden="true">
+    <div class="visual-ring">
+      <span class="floating-icon icon-one">🎲</span>
+      <span class="floating-icon icon-two">♟️</span>
+      <span class="floating-icon icon-three">🧩</span>
+      <span class="floating-icon icon-four">🎯</span>
+      <div class="center-controller">🎮</div>
+    </div>
+  </div>
+</section>
+
+<section class="section featured-section">
+  <div class="section-heading">
+    <div>
+      <span class="section-label">HANDPICKED FOR YOU</span>
+      <h2>🔥 Featured Games</h2>
+      <p>Explore some of the most loved classic games.</p>
+    </div>
+
+    <a routerLink="/games" class="view-all">
+      View All Games →
+    </a>
+  </div>
+
+  <div class="games-grid">
+    @for (game of featuredGames; track game.id) {
+      <app-game-card [game]="game" />
+    }
+  </div>
+</section>
+
+<section class="section categories-section">
+  <div class="section-heading">
+    <div>
+      <span class="section-label">FIND YOUR STYLE</span>
+      <h2>🎯 Browse Categories</h2>
+      <p>Pick a category and discover your next challenge.</p>
+    </div>
+  </div>
+
+  <div class="categories-grid">
+    @for (category of categories; track category.name) {
+      <a
+        class="category-card"
+        routerLink="/games"
+        [queryParams]="{ category: category.name }">
+
+        <span class="category-icon">{{ category.icon }}</span>
+        <h3>{{ category.label }}</h3>
+        <span class="category-arrow">Explore →</span>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2>Ready for Your Next Challenge?</h2>
+  <p>Explore the GameVerse collection and find your game.</p>
+  <a routerLink="/games" class="primary-btn">
+    Browse All Games 🚀
+  </a>
+</section>

@@ -1,0 +1,74 @@
+<section class="library-hero">
+  <span class="eyebrow">EXPLORE GAMEVERSE</span>
+
+  <h1>Discover Your <span>Next Game</span></h1>
+
+  <p>
+    From classic board games to brain-teasing puzzles,
+    explore our growing collection.
+  </p>
+
+  <div class="search-box">
+    <span>🔍</span>
+
+    <input
+      type="search"
+      placeholder="Search Sudoku, Ludo, Chess..."
+      aria-label="Search games"
+      [value]="searchTerm()"
+      (input)="updateSearch($event)">
+  </div>
+</section>
+
+<section class="library-content">
+  <div class="filter-bar">
+    <div class="category-filters">
+      @for (category of categories; track category) {
+        <a
+          class="filter-btn"
+          [class.selected]="selectedCategory() === category"
+          [href]="category === 'All'
+            ? '/games'
+            : '/games?category=' + category">
+          {{ category }}
+        </a>
+      }
+    </div>
+
+    <div class="difficulty-filter">
+      <label for="difficulty">Difficulty</label>
+
+      <select
+        id="difficulty"
+        [value]="difficulty()"
+        (change)="updateDifficulty($event)">
+        <option value="All">All Levels</option>
+        <option value="Easy">Easy</option>
+        <option value="Medium">Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="results-heading">
+    <h2>🎮 All Games</h2>
+
+    <span>
+      {{ filteredGames().length }} games found
+    </span>
+  </div>
+
+  @if (filteredGames().length > 0) {
+    <div class="games-grid">
+      @for (game of filteredGames(); track game.id) {
+        <app-game-card [game]="game" />
+      }
+    </div>
+  } @else {
+    <div class="empty-state">
+      <span>🔎</span>
+      <h3>No games found</h3>
+      <p>Try another search or change the filters.</p>
+    </div>
+  }
+</section>

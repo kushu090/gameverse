@@ -1,0 +1,409 @@
+<div class="snake-ladders-page">
+
+  <!-- HEADER -->
+  <section class="game-header">
+
+    <a routerLink="/games" class="back-link">
+      ← Back to Games
+    </a>
+
+    <div class="header-content">
+      <span class="eyebrow">
+        🎲 GAMEVERSE BOARD GAMES
+      </span>
+
+      <h1>
+        Snake <span>&</span> Ladders
+      </h1>
+
+      <p>
+        Roll the dice, climb the ladders,
+        avoid the snakes, and race to square 100!
+      </p>
+    </div>
+
+  </section>
+
+  <!-- MAIN CONTAINER -->
+  <main class="game-container">
+
+    <!-- TOP TOOLBAR -->
+    <div class="game-toolbar">
+
+      <div class="player-selector">
+
+        <span class="toolbar-label">
+          Number of Players
+        </span>
+
+        <div class="player-count-buttons">
+
+          @for (count of [2, 3, 4]; track count) {
+
+            <button
+              type="button"
+              [class.active]="playerCount() === count"
+              [disabled]="isBusy"
+              (click)="setPlayerCount(count)">
+
+              {{ count }} Players
+
+            </button>
+
+          }
+
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="restart-btn"
+        (click)="startGame()">
+
+        🔄 Restart Game
+
+      </button>
+
+    </div>
+
+    <!-- GAME STATUS -->
+    <div class="status-banner">
+
+      <span class="status-icon">🎯</span>
+
+      <div>
+        <span class="status-label">GAME STATUS</span>
+        <strong aria-live="polite">{{ message() }}</strong>
+      </div>
+
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="game-layout">
+
+      <!-- BOARD PANEL -->
+      <section class="board-panel">
+
+        <div class="board-heading">
+
+          <div>
+            <span class="eyebrow">THE BATTLEFIELD</span>
+            <h2>Game Board</h2>
+          </div>
+
+          <span class="board-badge">
+            100 Squares
+          </span>
+
+        </div>
+
+        <!-- BOARD -->
+        <div
+          class="game-board"
+          role="grid"
+          aria-label="Snake and Ladders board">
+
+          @for (square of board; track square.number) {
+
+            <div
+              class="board-square"
+              [class.snake-square]="square.type === 'snake'"
+              [class.ladder-square]="square.type === 'ladder'"
+              [class.finish-square]="square.number === 100"
+              [class.start-square]="square.number === 1">
+
+              <span class="square-number">
+                {{ square.number }}
+              </span>
+
+              @if (square.type === 'snake') {
+
+                <div class="square-symbol">
+                  🐍
+                </div>
+
+                <span class="destination-label">
+                  ↓ {{ square.destination }}
+                </span>
+
+              }
+
+              @if (square.type === 'ladder') {
+
+                <div class="square-symbol">
+                  🪜
+                </div>
+
+                <span class="destination-label">
+                  ↑ {{ square.destination }}
+                </span>
+
+              }
+
+              @if (square.number === 100) {
+                <span class="special-symbol">🏆</span>
+              }
+
+              @if (square.number === 1) {
+                <span class="special-symbol">🚩</span>
+              }
+
+              <!-- PLAYER TOKENS -->
+              <div class="square-tokens">
+
+                @for (
+                  player of getPlayersAtPosition(square.number);
+                  track player.id
+                ) {
+
+                  <span
+                    class="player-token"
+                    [style.background]="player.color"
+                    [title]="player.name">
+
+                    {{ player.id }}
+
+                  </span>
+
+                }
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+        <div class="board-legend">
+
+          <span>🐍 Snake: Move Down</span>
+          <span>🪜 Ladder: Move Up</span>
+          <span>🏆 Finish: Square 100</span>
+
+        </div>
+
+      </section>
+
+      <!-- SIDE PANEL -->
+      <aside class="side-panel">
+
+        <!-- DICE PANEL -->
+        <div class="dice-panel">
+
+          <span class="eyebrow">
+            YOUR TURN
+          </span>
+
+          <h2>
+            {{ currentPlayer()?.name || 'Player' }}
+          </h2>
+
+          <div
+            class="current-player-indicator"
+            [style.background]="
+              currentPlayer()?.color || '#7c3aed'
+            ">
+          </div>
+
+          <div
+            class="dice"
+            [class.rolling]="isRolling()">
+
+            {{ diceFace }}
+
+          </div>
+
+          <div class="dice-value">
+            Dice Value: {{ diceValue() }}
+          </div>
+
+          <button
+            type="button"
+            class="roll-btn"
+            [disabled]="
+              isBusy ||
+              !gameStarted() ||
+              winner() !== null
+            "
+            (click)="rollDice()">
+
+            @if (isRolling()) {
+              🎲 Rolling...
+            } @else if (isMoving()) {
+              Moving...
+            } @else {
+              🎲 Roll Dice
+            }
+
+          </button>
+
+          <p class="dice-tip">
+            Roll a 6 to get another turn!
+          </p>
+
+        </div>
+
+        <!-- PLAYER POSITIONS -->
+        <div class="players-panel">
+
+          <h3>👥 Players</h3>
+
+          <div class="players-list">
+
+            @for (player of players(); track player.id) {
+
+              <div
+                class="player-card"
+                [class.active-player]="
+                  currentPlayer()?.id === player.id
+                ">
+
+                <div
+                  class="player-avatar"
+                  [style.background]="player.color">
+
+                  {{ player.id }}
+
+                </div>
+
+                <div class="player-details">
+
+                  <strong>{{ player.name }}</strong>
+
+                  <span>
+                    Square {{ player.position }}
+                  </span>
+
+                </div>
+
+                @if (
+                  currentPlayer()?.id === player.id &&
+                  !winner()
+                ) {
+                  <span class="turn-badge">
+                    TURN
+                  </span>
+                }
+
+                @if (winner()?.id === player.id) {
+                  <span class="winner-badge">
+                    🏆
+                  </span>
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+        </div>
+
+        <!-- MOVE HISTORY -->
+        <div class="history-panel">
+
+          <h3>📜 Recent Moves</h3>
+
+          @if (moveHistory().length === 0) {
+
+            <p class="empty-history">
+              Roll the dice to begin!
+            </p>
+
+          } @else {
+
+            <ul>
+
+              @for (
+                entry of moveHistory();
+                track $index
+              ) {
+
+                <li>{{ entry }}</li>
+
+              }
+
+            </ul>
+
+          }
+
+        </div>
+
+        <!-- INSTRUCTIONS -->
+        <div class="instructions-panel">
+
+          <h3>📖 How to Play</h3>
+
+          <ul>
+            <li>Players take turns rolling the dice.</li>
+            <li>Move forward by the number rolled.</li>
+            <li>Land on a ladder to climb upward.</li>
+            <li>Land on a snake to slide downward.</li>
+            <li>Rolling a six gives an extra turn.</li>
+            <li>Reach exactly square 100 to win.</li>
+          </ul>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+  </main>
+
+  <!-- WINNER MODAL -->
+  @if (winner(); as winningPlayer) {
+
+    <div class="modal-overlay">
+
+      <div
+        class="winner-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="winner-title">
+
+        <div class="trophy-icon">🏆</div>
+
+        <span class="eyebrow">
+          GAME COMPLETED
+        </span>
+
+        <h2 id="winner-title">
+          {{ winningPlayer.name }} Wins!
+        </h2>
+
+        <p>
+          Congratulations! You've reached
+          square 100 and conquered the board!
+        </p>
+
+        <div
+          class="winner-avatar"
+          [style.background]="winningPlayer.color">
+
+          {{ winningPlayer.id }}
+
+        </div>
+
+        <button
+          type="button"
+          class="play-again-btn"
+          (click)="startGame()">
+
+          🎮 Play Again
+
+        </button>
+
+        <a routerLink="/games" class="modal-back-link">
+          Back to Games
+        </a>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

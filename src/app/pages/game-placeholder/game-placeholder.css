@@ -1,0 +1,62 @@
+.placeholder {
+  min-height: 75vh;
+  padding: 80px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: radial-gradient(
+    circle at center,
+    #2b1954,
+    #0d1225 65%
+  );
+}
+
+.game-icon {
+  font-size: 110px;
+  margin-bottom: 20px;
+}
+
+.badge {
+  background: #7c3aed33;
+  color: #c4b5fd;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+h1 {
+  font-size: 45px;
+  margin: 20px 0;
+}
+
+p {
+  color: #aab4d1;
+  max-width: 500px;
+  line-height: 1.7;
+}
+
+.coming-soon {
+  margin-top: 25px;
+  padding: 16px 25px;
+  border: 1px solid #8b5cf6;
+  border-radius: 12px;
+  background: #7c3aed22;
+  color: #c4b5fd;
+  font-weight: 700;
+}
+
+.message {
+  margin-top: 25px;
+}
+
+.back-btn {
+  margin-top: 25px;
+  padding: 14px 24px;
+  border-radius: 12px;
+  background: #7c3aed;
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+}

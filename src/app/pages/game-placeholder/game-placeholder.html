@@ -1,0 +1,27 @@
+<section class="placeholder">
+  @if (game(); as selectedGame) {
+    <div class="game-icon">{{ selectedGame.icon }}</div>
+
+    <span class="badge">{{ selectedGame.category }}</span>
+
+    <h1>{{ selectedGame.name }}</h1>
+
+    <p>{{ selectedGame.description }}</p>
+
+    <div class="coming-soon">
+      🚧 Game Development in Progress
+    </div>
+
+    <p class="message">
+      We're preparing the interactive version of this game.
+      Stay tuned!
+    </p>
+  } @else {
+    <h1>Game Not Found</h1>
+    <p>The requested game doesn't exist.</p>
+  }
+
+  <a routerLink="/games" class="back-btn">
+    ← Back to Games
+  </a>
+</section>

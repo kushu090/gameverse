@@ -1,0 +1,32 @@
+<article class="game-card">
+  <div
+    class="game-art"
+    [style.--game-color]="game().color">
+
+    <span class="game-icon">{{ game().icon }}</span>
+
+    <span class="category-badge">
+      {{ game().category }}
+    </span>
+  </div>
+
+  <div class="game-info">
+    <div class="game-heading">
+      <h3>{{ game().name }}</h3>
+      <span class="rating">⭐ {{ game().rating }}</span>
+    </div>
+
+    <p class="description">{{ game().description }}</p>
+
+    <div class="game-meta">
+      <span>👥 {{ game().players }}</span>
+      <span>{{ game().difficulty }}</span>
+    </div>
+
+    <a
+      class="game-button"
+      [routerLink]="['/games', game().slug]">
+      View Game <span>→</span>
+    </a>
+  </div>
+</article>

@@ -1,0 +1,349 @@
+<div class="sudoku-page">
+
+  <!-- PAGE HEADER -->
+  <section class="sudoku-header">
+
+    <a routerLink="/games" class="back-link">
+      ← Back to Games
+    </a>
+
+    <div class="header-content">
+      <span class="eyebrow">🧩 GAMEVERSE PUZZLE ARENA</span>
+
+      <h1>Sudoku <span>Challenge</span></h1>
+
+      <p>
+        Train your brain, master the numbers,
+        and become a Sudoku champion.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- MAIN GAME -->
+  <section class="game-container">
+
+    <!-- TOP GAME TOOLBAR -->
+    <div class="game-toolbar">
+
+      <div class="difficulty-selector">
+        <span class="toolbar-label">Difficulty</span>
+
+        <div class="difficulty-buttons">
+          @for (level of difficulties; track level) {
+            <button
+              type="button"
+              [class.active]="difficulty === level"
+              (click)="changeDifficulty(level)">
+              {{ level }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="new-game-btn"
+        (click)="newGame()">
+        🔄 New Game
+      </button>
+
+    </div>
+
+    <!-- GAME STATISTICS -->
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <span class="stat-icon">⏱️</span>
+
+        <div>
+          <span class="stat-label">Time</span>
+          <strong>{{ formattedTime }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon">❌</span>
+
+        <div>
+          <span class="stat-label">Mistakes</span>
+          <strong
+            [class.danger]="mistakes >= maxMistakes">
+            {{ mistakes }} / {{ maxMistakes }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon">🏆</span>
+
+        <div>
+          <span class="stat-label">Best Time</span>
+          <strong>{{ formattedBestTime }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon">🎯</span>
+
+        <div>
+          <span class="stat-label">Remaining</span>
+          <strong>{{ remainingCells }}</strong>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- GAME AREA -->
+    <div class="game-layout">
+
+      <!-- SUDOKU BOARD -->
+      <div class="board-panel">
+
+        <div
+          class="sudoku-board"
+          role="grid"
+          aria-label="Sudoku puzzle board">
+
+          @for (row of board; track $index; let r = $index) {
+
+            @for (cell of row; track $index; let c = $index) {
+
+              <button
+                type="button"
+                class="sudoku-cell"
+
+                [class.fixed]="cell.fixed"
+                [class.selected]="isSelected(r, c)"
+                [class.related]="isRelated(r, c)"
+                [class.error]="cell.error"
+
+                [class.box-right]="c === 2 || c === 5"
+                [class.box-bottom]="r === 2 || r === 5"
+
+                [attr.aria-label]="
+                  'Row ' + (r + 1) +
+                  ', Column ' + (c + 1) +
+                  ', ' + (cell.value || 'empty')
+                "
+
+                [disabled]="gameWon || gameOver"
+
+                (click)="selectCell(r, c)">
+
+                {{ cell.value || '' }}
+
+              </button>
+
+            }
+
+          }
+
+        </div>
+
+        <div class="board-footer">
+          <span>💡 Select a cell and enter a number.</span>
+          <span>{{ difficulty }} Mode</span>
+        </div>
+
+      </div>
+
+      <!-- GAME CONTROL PANEL -->
+      <aside class="control-panel">
+
+        <div class="panel-heading">
+          <span class="eyebrow">YOUR MOVE</span>
+
+          <h2>Number Pad</h2>
+
+          <p>Select a number to fill the highlighted cell.</p>
+        </div>
+
+        <!-- NUMBER PAD -->
+        <div class="number-pad">
+
+          @for (number of numbers; track number) {
+            <button
+              type="button"
+              class="number-btn"
+              [disabled]="gameWon || gameOver"
+              (click)="enterNumber(number)">
+              {{ number }}
+            </button>
+          }
+
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="action-buttons">
+
+          <button
+            type="button"
+            class="action-btn erase-btn"
+            [disabled]="gameWon || gameOver"
+            (click)="eraseCell()">
+
+            <span>⌫</span>
+            Erase
+
+          </button>
+
+          <button
+            type="button"
+            class="action-btn hint-btn"
+            [disabled]="
+              gameWon ||
+              gameOver ||
+              hintsUsed >= maxHints
+            "
+            (click)="useHint()">
+
+            <span>💡</span>
+            Hint ({{ maxHints - hintsUsed }})
+
+          </button>
+
+          <button
+            type="button"
+            class="action-btn reset-btn"
+            (click)="resetGame()">
+
+            <span>↺</span>
+            Reset
+
+          </button>
+
+        </div>
+
+        <!-- INSTRUCTIONS -->
+        <div class="instructions-card">
+
+          <h3>📖 How to Play</h3>
+
+          <ul>
+            <li>Fill every row with numbers 1 to 9.</li>
+            <li>Each column must contain 1 to 9.</li>
+            <li>Every 3×3 box must contain 1 to 9.</li>
+            <li>Numbers cannot repeat within a row, column, or box.</li>
+            <li>You can make up to two mistakes. The third ends the game.</li>
+          </ul>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+  </section>
+
+  <!-- VICTORY MODAL -->
+  @if (gameWon) {
+
+    <div class="modal-overlay">
+
+      <div
+        class="result-modal victory-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="victory-title">
+
+        <div class="result-icon">🏆</div>
+
+        <h2 id="victory-title">Congratulations!</h2>
+
+        <p>
+          You've successfully completed the
+          {{ difficulty }} Sudoku challenge!
+        </p>
+
+        <div class="result-stats">
+
+          <div>
+            <span>Completion Time</span>
+            <strong>{{ formattedTime }}</strong>
+          </div>
+
+          <div>
+            <span>Mistakes</span>
+            <strong>{{ mistakes }}</strong>
+          </div>
+
+          <div>
+            <span>Hints Used</span>
+            <strong>{{ hintsUsed }}</strong>
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="modal-btn"
+          (click)="newGame()">
+          🎮 Play Again
+        </button>
+
+        <a routerLink="/games" class="modal-link">
+          Back to Games
+        </a>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- GAME OVER MODAL -->
+  @if (gameOver) {
+
+    <div class="modal-overlay">
+
+      <div
+        class="result-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gameover-title">
+
+        <div class="result-icon">💔</div>
+
+        <h2 id="gameover-title">Game Over!</h2>
+
+        <p>
+          You've reached the maximum number
+          of mistakes.
+        </p>
+
+        <div class="result-stats">
+
+          <div>
+            <span>Time Played</span>
+            <strong>{{ formattedTime }}</strong>
+          </div>
+
+          <div>
+            <span>Mistakes</span>
+            <strong>{{ mistakes }}</strong>
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="modal-btn"
+          (click)="resetGame()">
+          🔄 Try Again
+        </button>
+
+        <button
+          type="button"
+          class="modal-secondary-btn"
+          (click)="newGame()">
+          New Puzzle
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

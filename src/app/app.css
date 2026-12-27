@@ -1,0 +1,60 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+main {
+  min-height: 70vh;
+}
+
+.footer {
+  background: #080c1a;
+  border-top: 1px solid #29314b;
+  padding: 45px 7% 20px;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+.footer h2 {
+  font-size: 25px;
+  margin: 0;
+}
+
+.footer h2 span {
+  color: #a78bfa;
+}
+
+.footer p {
+  color: #929db9;
+  font-size: 13px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 25px;
+  align-items: center;
+}
+
+.footer-links a {
+  color: #aab4d1;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.footer-links a:hover {
+  color: #a78bfa;
+}
+
+.footer-bottom {
+  margin-top: 35px;
+  padding-top: 20px;
+  border-top: 1px solid #252c43;
+  color: #77829f;
+  font-size: 12px;
+  text-align: center;
+}
